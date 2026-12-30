@@ -1,0 +1,47 @@
+PERIHIVE
+========
+
+A hand-aimed, wave-based space shooter with a swarm of glowing creatures.
+Repository: playdesk-astro-swarm. Genre: Shooter. Plays on desktop and touch.
+
+How to run
+----------
+It is a static page with no build step and no dependencies. Serve this folder
+with any static web server and open index.html.
+
+Controls
+--------
+Mouse:          W A S D fly, point to aim, hold to fire, Space or right click bomb
+Keyboard only:  W A S D fly, arrow keys or I J K L aim and fire, Space bomb
+Touch:          left thumb flies, right thumb aims and fires, orange button bomb
+Other:          P or Esc pause, M sound, F auto-fire. Standard gamepads work too.
+
+The game
+--------
+- 20 authored waves with a boss on waves 5, 10, 15 and 20, then endless waves.
+- Beating a boss unlocks a later starting wave.
+- Ten kinds of swarm creature, five weapon pickups, five power levels.
+- The shield stops two hits and recharges. Smart bombs clear the screen.
+- Kills raise a multiplier up to x16. Near misses with bullets keep it alive.
+
+Files
+-----
+sandbox-shim.js   storage and history fallbacks for sandboxed frames
+js/config.js      enemy stats, weapon stats, wave tables
+js/world.js       the simulation (no drawing, no sound, no devices)
+js/weapons.js     guns and shots
+js/enemies.js     swarm behaviour
+js/bosses.js      boss behaviour
+js/pilot.js       autopilot shown behind the title screen
+js/sprites.js     vector art, painted once with its glow baked in
+js/fx.js          particles, rings, screen shake
+js/render.js      camera and drawing
+js/audio.js       synthesized effects and music
+js/input.js       keyboard, mouse, touch and gamepad
+js/ads.js         ad break messages to the host page
+js/save.js        records and settings
+js/main.js        screens, HUD and frame loop
+
+License
+-------
+Original work. Copyright (c) 2026 Serious014i. All rights reserved. See LICENSE.

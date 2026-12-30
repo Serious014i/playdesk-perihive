@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0a24">
+  <meta name="description" content="Perihive: a hand-aimed, wave-based space shooter with a swarm that never stops hatching.">
+  <title>Perihive</title>
+  <script src="./sandbox-shim.js"></script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.4v.2"/></symbol>
+      <symbol id="i-ship" viewBox="0 0 24 24"><path d="M12 2.5c3 5 4 9 3.5 13l4 1.5c.5-3 .2-6-1-8 3 3 4.3 8 2.5 12L12 18.5 3 21c-1.8-4-.5-9 2.5-12-1.2 2-1.5 5-1 8l4-1.500C8 11.5 9 7.5 12 2.500z"/></symbol>
+      <symbol id="i-bomb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1.500v4M12 18.500v4M1.5 12h4M18.5 12h4M4.6 4.600l2.8 2.800M16.6 16.600l2.8 2.800M4.6 19.400l2.8-2.800M16.6 7.400l2.8-2.8"/></symbol>
+    </defs>
+  </svg>
+
+  <main id="game">
+    <canvas id="stage" aria-label="Perihive play field"></canvas>
+
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div id="score" class="score">0</div>
+        <div class="chain" id="chain">
+          <b id="mult">&times;1</b>
+          <span class="bars"><i class="bar heat"><u id="heat"></u></i><i class="bar time"><u id="chainTime"></u></i></span>
+        </div>
+        <div class="stock">
+          <span class="ships"><svg><use href="#i-ship"/></svg><b id="lives">3</b></span>
+          <span class="bombs"><svg><use href="#i-bomb"/></svg><b id="bombs">3</b></span>
+        </div>
+      </div>
+      <div class="hud-mid">
+        <div id="waveLabel" class="wave-label">Wave 1</div>
+        <div id="bossBar" class="boss hidden"><span id="bossName"></span><i><u id="bossFill"></u></i></div>
+      </div>
+      <button id="btnPause" class="icon" type="button" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      <div id="gun" class="gun">
+        <b id="gunName">Pulse</b>
+        <span id="gunPips" class="pips"><i></i><i></i><i></i><i></i><i></i></span>
+        <i class="bar"><u id="gunTime"></u></i>
+      </div>
+      <button id="btnBomb" class="bomb hidden" type="button" aria-label="Smart bomb"><svg><use href="#i-bomb"/></svg><b id="bombCount">3</b></button>
+    </div>
+
+    <div id="banner" class="banner" role="status"><strong id="bannerTitle"></strong><span id="bannerText"></span></div>
+
+    <section id="title" class="screen">
+      <div class="corner">
+        <button id="btnInfo" class="icon" type="button" aria-label="How to play and about"><svg><use href="#i-info"/></svg></button>
+        <button class="icon mute" type="button" aria-label="Sound"><svg class="on"><use href="#i-sound"/></svg><svg class="off"><use href="#i-mute"/></svg></button>
+      </div>
+      <div class="title-box">
+        <h1>PERI<span>HIVE</span></h1>
+        <p class="tag">The swarm nests around the sun. Burn it back.</p>
+        <button id="btnPlay" class="primary big" type="button">Play</button>
+        <div id="starts" class="starts hidden" role="group" aria-label="Start from wave"></div>
+        <p id="keysHint" class="hint"></p>
+        <p id="record" class="record"></p>
+      </div>
+    </section>
+
+    <section id="pause" class="screen dim hidden" role="dialog" aria-label="Paused">
+      <div class="panel">
+        <h2 id="pauseTitle">Paused</h2>
+        <div class="row">
+          <button id="btnResume" class="primary" type="button">Resume</button>
+          <button id="btnRestart" type="button">Restart</button>
+          <button id="btnQuit" type="button">Menu</button>
+        </div>
+        <div class="toggles">
+          <button class="toggle" data-set="sound" type="button">Sound</button>
+          <button class="toggle" data-set="music" type="button">Music</button>
+          <button class="toggle" data-set="autoFire" type="button">Auto-fire</button>
+          <button class="toggle" data-set="assist" type="button">Aim assist</button>
+          <button class="toggle" data-set="calm" type="button">Less motion</button>
+          <button id="btnHelp" type="button">How to play</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="info" class="screen dim hidden" role="dialog" aria-label="How to play">
+      <div class="panel wide">
+        <div class="panel-head"><h2>How to play</h2><button id="btnInfoClose" type="button">Close</button></div>
+        <div class="scroll" tabindex="0">
+          <div class="cols">
+            <div>
+              <h3>Mouse</h3>
+              <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly. Point to aim, hold to fire. <kbd>Space</kbd> or right click drops a bomb.</p>
+            </div>
+            <div>
+              <h3>Keyboard only</h3>
+              <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly. Arrow keys or <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> aim and fire. <kbd>Space</kbd> drops a bomb.</p>
+            </div>
+            <div class="for-touch">
+              <h3>Touch</h3>
+              <p>Left thumb flies, right thumb aims and fires. Tap the orange button for a bomb.</p>
+            </div>
+            <div>
+              <h3>Other keys</h3>
+              <p><kbd>P</kbd> or <kbd>Esc</kbd> pause, <kbd>M</kbd> sound, <kbd>F</kbd> auto-fire. A gamepad works too.</p>
+            </div>
+          </div>
+          <h3>Score</h3>
+          <p>Kills charge your multiplier, up to &times;16. It fades if you stop shooting and drops when you are hit. Skimming past bullets earns points and keeps it alive. Clear a wave untouched for double bonus.</p>
+          <h3>Survive</h3>
+          <p>The two arcs around your ship are its shield. Each stops one hit, then recharges after a few quiet seconds. Take a hit with no shield and you lose a ship.</p>
+          <h3>Pickups</h3>
+          <ul id="guide" class="guide"></ul>
+          <h3>About</h3>
+          <p>Perihive is an original game. Its code, vector art, sound and waves were made for this project. Copyright &copy; 2026 Serious014i. All rights reserved.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="over" class="screen dim hidden" role="dialog" aria-label="Run finished">
+      <div class="panel">
+        <h2 id="overTitle">Swarmed</h2>
+        <p id="overText" class="sub"></p>
+        <div class="final"><span id="overScore">0</span><em id="overBest"></em></div>
+        <dl class="stats">
+          <div><dt>Wave</dt><dd id="overWave"></dd></div>
+          <div><dt>Top multiplier</dt><dd id="overMult"></dd></div>
+          <div><dt>Kills</dt><dd id="overKills"></dd></div>
+        </dl>
+        <div class="row">
+          <button id="btnContinue" class="reward" type="button"></button>
+          <button id="btnAgain" class="primary" type="button">Play again</button>
+          <button id="btnMenu" type="button">Menu</button>
+        </div>
+        <p id="overNote" class="note" role="status"></p>
+      </div>
+    </section>
+
+    <section id="adwait" class="screen dim hidden" role="dialog" aria-label="Ad break">
+      <div class="panel small">
+        <h2>Short break</h2>
+        <p class="sub">Your next run is ready.</p>
+        <button id="btnSkipAd" class="hidden" type="button">Continue</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="./js/core.js"></script>
+  <script src="./js/config.js"></script>
+  <script src="./js/world.js"></script>
+  <script src="./js/weapons.js"></script>
+  <script src="./js/enemies.js"></script>
+  <script src="./js/bosses.js"></script>
+  <script src="./js/pilot.js"></script>
+  <script src="./js/sprites.js"></script>
+  <script src="./js/fx.js"></script>
+  <script src="./js/render.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/save.js"></script>
+  <script src="./js/ads.js"></script>
+  <script src="./js/input.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
